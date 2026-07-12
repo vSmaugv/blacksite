@@ -188,12 +188,12 @@ body::after{
     position:absolute;
     z-index:6;
     font-family:"Share Tech Mono", monospace;
-    font-size:11px;
+    font-size:14px;
     letter-spacing:2px;
-    line-height:1.6;
+    line-height:1.7;
     color:#e4fbe4;
     opacity:.8;
-    padding:10px 12px;
+    padding:13px 16px;
     border:1px solid rgba(76,255,76,.55);
     background:rgba(0,15,0,.45);
     box-shadow:0 0 12px rgba(76,255,76,.15);
@@ -217,7 +217,7 @@ body::after{
 /* luz roja intermitente estilo panel de acceso */
 .access-light{
     position:absolute;
-    top:17%;
+    top:19.5%;
     right:6.5%;
     width:10px;
     height:10px;
@@ -343,11 +343,11 @@ body::after{
 @keyframes bigFlicker{
     0%, 91%, 93%, 95%, 100%{
         opacity:1;
-        text-shadow:0 0 25px #00ff55, 0 0 55px #00ff55, 0 0 90px rgba(0,255,85,.4);
+        text-shadow:0 0 16px #00ff55, 0 0 30px rgba(0,255,85,.55);
     }
     92%{ opacity:.15; text-shadow:none; }
     94%{ opacity:.05; text-shadow:none; transform:translateX(2px); }
-    94.5%{ opacity:1; text-shadow:0 0 35px #00ff55, 0 0 70px rgba(0,255,85,.5); transform:translateX(-1px); }
+    94.5%{ opacity:1; text-shadow:0 0 22px #00ff55, 0 0 40px rgba(0,255,85,.4); transform:translateX(-1px); }
     96%{ opacity:.2; }
     96.5%{ opacity:1; }
 }
@@ -618,12 +618,14 @@ body::after{
 
 <script>
 /*
-  Timer en loop: los minutos cuentan hacia atras desde 60,
-  y al llegar a 0 se reinician a 60 de nuevo, indefinidamente.
-  Los segundos hacen el ciclo normal 60 -> 0 dentro de cada minuto.
+  Timer basado en la hora real de la PC del usuario:
+  calcula cuanto falta para que el reloj del sistema llegue
+  a la proxima hora en punto (el minuto 60 / :00:00), y
+  muestra esos minutos y segundos restantes. Se recalcula
+  cada segundo tomando la hora actual, asi que siempre queda
+  sincronizado aunque la pestaña quede abierta mucho tiempo
+  o el usuario cambie de zona horaria/hora del sistema.
 */
-let minutes = 60;
-let seconds = 0;
 const days = "XXD";
 const hours = "XXH";
 
@@ -632,16 +634,17 @@ function pad(n){
 }
 
 function tick(){
-    if(seconds <= 0){
-        if(minutes <= 1){
-            minutes = 60;
-        } else {
-            minutes -= 1;
-        }
-        seconds = 59;
-    } else {
-        seconds -= 1;
-    }
+    const now = new Date();
+
+    // proxima hora en punto (minuto 0, segundo 0) desde ahora
+    const nextHour = new Date(now);
+    nextHour.setMinutes(60, 0, 0);
+
+    const diffMs = nextHour - now;
+    const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
 
     document.getElementById("countdown").innerHTML =
         `${days} ${hours}: ${pad(minutes)}M ${pad(seconds)}S`;
