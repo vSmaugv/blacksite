@@ -3,209 +3,611 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>BLACKSITE</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
-
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
 }
-
+html,body{
+    height:100%;
+    width:100%;
+}
 body{
-
-    background:#020202;
+    background:#020402;
     color:#4cff4c;
     font-family:"Share Tech Mono", monospace;
-
     display:flex;
     justify-content:center;
     align-items:center;
-
     height:100vh;
-
     overflow:hidden;
-
+    position:relative;
 }
 
+/* ---------- fondo: pasillo de laboratorio (gradientes, sin imagen externa) ---------- */
+.lab-bg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:0;
+    background:
+        radial-gradient(ellipse 900px 700px at 50% 120%, rgba(76,255,76,.10) 0%, transparent 60%),
+        radial-gradient(ellipse 600px 900px at 15% 50%, rgba(20,60,20,.35) 0%, transparent 65%),
+        radial-gradient(ellipse 600px 900px at 85% 50%, rgba(20,60,20,.35) 0%, transparent 65%),
+        linear-gradient(180deg, #010301 0%, #030503 40%, #040704 70%, #010201 100%);
+}
+/* paneles/estructura del pasillo, tipo columnas metalicas */
+.lab-bg::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0px, transparent 140px,
+            rgba(76,255,76,.05) 141px, rgba(76,255,76,.05) 143px,
+            transparent 144px, transparent 280px);
+    opacity:.5;
+}
+.lab-bg::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.85) 100%);
+}
+
+/* luz de emergencia pulsante a los costados */
+.emergency-light{
+    position:absolute;
+    top:0;
+    width:220px;
+    height:100%;
+    z-index:1;
+    pointer-events:none;
+    animation:emergencyPulse 4s ease-in-out infinite;
+    mix-blend-mode:screen;
+}
+.emergency-light.left{
+    left:0;
+    background:linear-gradient(90deg, rgba(76,255,76,.14), transparent);
+}
+.emergency-light.right{
+    right:0;
+    background:linear-gradient(270deg, rgba(76,255,76,.14), transparent);
+    animation-delay:2s;
+}
+@keyframes emergencyPulse{
+    0%,100%{opacity:.3;}
+    50%{opacity:.85;}
+}
+
+/* ---------- fondo: ruido / estática ---------- */
+.noise{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:2;
+    opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:noiseShift .2s steps(2) infinite;
+}
+@keyframes noiseShift{
+    0%{transform:translate(0,0);}
+    50%{transform:translate(-2%,1%);}
+    100%{transform:translate(1%,-2%);}
+}
+
+/* ---------- fondo: scanlines ---------- */
 body::before{
-
-content:"";
-
-position:absolute;
-
-width:100%;
-height:100%;
-
-background:
-linear-gradient(rgba(0,255,0,.03) 1px, transparent 1px);
-
-background-size:100% 4px;
-
-pointer-events:none;
-
-animation:flicker .15s infinite;
-
-opacity:.3;
-
+    content:"";
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    background:
+        linear-gradient(rgba(0,255,0,.04) 1px, transparent 1px);
+    background-size:100% 4px;
+    pointer-events:none;
+    z-index:3;
+    animation:flicker .15s infinite;
+    opacity:.3;
+}
+@keyframes flicker{
+    0%{opacity:.22;}
+    50%{opacity:.38;}
+    100%{opacity:.22;}
 }
 
-@keyframes flicker{
+/* ---------- fondo: viñeta + tubo CRT ---------- */
+body::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:4;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.75) 100%);
+}
 
-0%{opacity:.25;}
-50%{opacity:.35;}
-100%{opacity:.25;}
+/* ---------- glitch bars aleatorias ---------- */
+.glitch-bars{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:5;
+    overflow:hidden;
+}
+.bar{
+    position:absolute;
+    left:0;
+    width:100%;
+    background:rgba(76,255,76,.06);
+    mix-blend-mode:screen;
+    opacity:0;
+}
+.bar1{height:6px; top:22%; animation:barGlitch 4.7s infinite;}
+.bar2{height:3px; top:58%; animation:barGlitch 6.3s infinite .8s;}
+.bar3{height:10px; top:74%; animation:barGlitch 5.1s infinite 2.1s;}
+.bar4{height:2px; top:12%; animation:barGlitch 7.9s infinite 3.4s;}
+@keyframes barGlitch{
+    0%,96%{opacity:0; transform:translateX(0);}
+    97%{opacity:1; transform:translateX(-30px);}
+    98%{opacity:.8; transform:translateX(40px);}
+    99%{opacity:1; transform:translateX(-10px);}
+    100%{opacity:0; transform:translateX(0);}
+}
 
+/* ---------- flash / apagón ocasional de toda la pantalla ---------- */
+.blackout{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    background:#000;
+    z-index:20;
+    pointer-events:none;
+    opacity:0;
+    animation:blackoutFlash 9s infinite;
+}
+@keyframes blackoutFlash{
+    0%,93%{opacity:0;}
+    93.3%{opacity:1;}
+    93.6%{opacity:0;}
+    93.9%{opacity:1;}
+    94.1%{opacity:0;}
+    100%{opacity:0;}
+}
+
+/* ---------- carteles laterales tipo la referencia ---------- */
+.side-tag{
+    position:absolute;
+    z-index:6;
+    font-family:"Share Tech Mono", monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    line-height:1.6;
+    color:#cfe8cf;
+    opacity:.55;
+    padding:10px 12px;
+    border:1px solid rgba(76,255,76,.35);
+    background:rgba(0,10,0,.35);
+    pointer-events:none;
+}
+.side-tag.top-left{ top:8%; left:4%; }
+.side-tag.top-right{ top:9%; right:4%; text-align:right;}
+.side-tag.bottom-left{ bottom:14%; left:4%; }
+.side-tag .highlight{
+    color:#ff4c4c;
+    opacity:.9;
+}
+.side-tag.warn-box{
+    border-color:rgba(255,60,60,.45);
+    color:#ffb3b3;
+}
+
+/* luz roja intermitente estilo panel de acceso */
+.access-light{
+    position:absolute;
+    top:11%;
+    right:5.5%;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#ff2b2b;
+    box-shadow:0 0 8px 3px rgba(255,43,43,.7);
+    z-index:6;
+    animation:redBlink 1.4s infinite;
+}
+@keyframes redBlink{
+    0%,100%{opacity:1;}
+    50%{opacity:.2;}
+}
+
+/* simbolo de biohazard grande de fondo, sutil, detras del titulo */
+.biohazard{
+    position:absolute;
+    top:6%;
+    left:50%;
+    transform:translateX(-50%);
+    width:180px;
+    height:180px;
+    z-index:2;
+    opacity:.5;
+    filter:drop-shadow(0 0 25px rgba(76,255,76,.55));
+    animation:bioPulse 3.5s ease-in-out infinite;
+}
+@keyframes bioPulse{
+    0%,100%{opacity:.35; filter:drop-shadow(0 0 15px rgba(76,255,76,.4));}
+    50%{opacity:.65; filter:drop-shadow(0 0 30px rgba(76,255,76,.7));}
 }
 
 .container{
-
-text-align:center;
-z-index:10;
-
+    text-align:center;
+    z-index:10;
+    position:relative;
+    margin-top:60px;
 }
 
 .logo{
-
-font-size:18px;
-letter-spacing:8px;
-
-opacity:.7;
-
+    font-size:18px;
+    letter-spacing:8px;
+    opacity:.7;
 }
 
+.eyebrow{
+    margin-top:18px;
+    font-family:"Oswald", sans-serif;
+    font-size:15px;
+    letter-spacing:10px;
+    opacity:.65;
+    color:#dff5df;
+}
+
+/* ---------- titulo gigante con glitch de capas RGB ---------- */
+.title-wrap{
+    position:relative;
+    margin-top:14px;
+    display:inline-block;
+}
 .title{
+    font-family:"Oswald", sans-serif;
+    font-size:clamp(52px, 12vw, 110px);
+    font-weight:700;
+    letter-spacing:6px;
+    text-shadow:0 0 20px #00ff55;
+    position:relative;
+    z-index:3;
+    animation:bigFlicker 6s infinite;
+}
+.title::before,
+.title::after{
+    content:"BLACKSITE";
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    height:100%;
+    background:#020402;
+    overflow:hidden;
+    clip-path:inset(0 0 0 0);
+}
+.title::before{
+    left:3px;
+    text-shadow:-2px 0 #ff003c;
+    color:#ff003c;
+    z-index:1;
+    animation:glitchTop 3.2s infinite linear alternate-reverse;
+}
+.title::after{
+    left:-3px;
+    text-shadow:2px 0 #00e5ff;
+    color:#00e5ff;
+    z-index:2;
+    animation:glitchBottom 2.6s infinite linear alternate-reverse;
+}
+@keyframes glitchTop{
+    0%{clip-path:inset(0 0 85% 0);} 5%{clip-path:inset(10% 0 60% 0);}
+    10%{clip-path:inset(0 0 0 0);} 15%{clip-path:inset(40% 0 20% 0);}
+    20%{clip-path:inset(0 0 90% 0);} 30%{clip-path:inset(70% 0 5% 0);}
+    40%{clip-path:inset(0 0 0 0);} 50%{clip-path:inset(20% 0 65% 0);}
+    60%{clip-path:inset(0 0 0 0);} 70%{clip-path:inset(50% 0 10% 0);}
+    80%{clip-path:inset(0 0 0 0);} 90%{clip-path:inset(15% 0 75% 0);}
+    100%{clip-path:inset(0 0 0 0);}
+}
+@keyframes glitchBottom{
+    0%{clip-path:inset(85% 0 0 0);} 8%{clip-path:inset(60% 0 5% 0);}
+    16%{clip-path:inset(0 0 0 0);} 24%{clip-path:inset(20% 0 55% 0);}
+    32%{clip-path:inset(0 0 0 0);} 44%{clip-path:inset(75% 0 0 0);}
+    56%{clip-path:inset(0 0 0 0);} 68%{clip-path:inset(30% 0 40% 0);}
+    80%{clip-path:inset(0 0 0 0);} 92%{clip-path:inset(65% 0 15% 0);}
+    100%{clip-path:inset(0 0 0 0);}
+}
 
-font-size:72px;
-
-font-weight:bold;
-
-margin-top:20px;
-
-letter-spacing:10px;
-
-text-shadow:0 0 20px #00ff55;
-
+/* el titulo entero "parpadea" fuerte de vez en cuando, como falla de luz */
+@keyframes bigFlicker{
+    0%, 91%, 93%, 95%, 100%{
+        opacity:1;
+        text-shadow:0 0 20px #00ff55, 0 0 40px #00ff55;
+    }
+    92%{ opacity:.15; text-shadow:none; }
+    94%{ opacity:.05; text-shadow:none; transform:translateX(2px); }
+    94.5%{ opacity:1; text-shadow:0 0 30px #00ff55; transform:translateX(-1px); }
+    96%{ opacity:.2; }
+    96.5%{ opacity:1; }
 }
 
 .subtitle{
+    margin-top:14px;
+    opacity:.75;
+    font-size:16px;
+    letter-spacing:2px;
+    line-height:1.6;
+}
 
-margin-top:10px;
-
-opacity:.7;
-
-font-size:20px;
-
+.divider{
+    width:220px;
+    height:1px;
+    margin:22px auto 0;
+    background:linear-gradient(90deg, transparent, rgba(76,255,76,.6), transparent);
 }
 
 .countdown{
+    margin-top:45px;
+    font-size:clamp(30px, 6vw, 60px);
+    letter-spacing:5px;
+}
 
-margin-top:60px;
-
-font-size:60px;
-
-letter-spacing:5px;
-
+.warning{
+    margin-top:25px;
+    font-size:13px;
+    opacity:.5;
+    letter-spacing:3px;
+    animation:warnBlink 2s infinite;
+}
+@keyframes warnBlink{
+    0%,100%{opacity:.5;}
+    50%{opacity:.15;}
 }
 
 .bottom{
-
-position:absolute;
-
-bottom:30px;
-
-left:50%;
-
-transform:translateX(-50%);
-
-font-size:14px;
-
-opacity:.4;
-
+    position:absolute;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:14px;
+    opacity:.4;
+    z-index:10;
+    text-align:center;
 }
-
 .cursor{
-
-animation:blink .8s infinite;
-
+    animation:blink .8s infinite;
 }
-
 @keyframes blink{
-
-50%{opacity:0;}
-
+    50%{opacity:0;}
 }
 
+/* ---------- control de audio, discreto, esquina inferior ---------- */
+.audio-toggle{
+    position:absolute;
+    bottom:24px;
+    right:24px;
+    z-index:30;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:"Share Tech Mono", monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:#9fe89f;
+    opacity:.6;
+    background:rgba(0,10,0,.4);
+    border:1px solid rgba(76,255,76,.3);
+    padding:8px 12px;
+    cursor:pointer;
+    user-select:none;
+    transition:opacity .2s ease;
+}
+.audio-toggle:hover{
+    opacity:1;
+}
+.audio-toggle .dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#4cff4c;
+    box-shadow:0 0 6px #4cff4c;
+}
+.audio-toggle.muted .dot{
+    background:#555;
+    box-shadow:none;
+}
+
+@media (max-width:600px){
+    .side-tag{display:none;}
+    .biohazard{width:110px; height:110px; top:4%;}
+    .container{margin-top:40px;}
+}
 </style>
-
 </head>
-
 <body>
 
+<div class="lab-bg"></div>
+<div class="emergency-light left"></div>
+<div class="emergency-light right"></div>
+<div class="noise"></div>
+<div class="glitch-bars">
+    <div class="bar bar1"></div>
+    <div class="bar bar2"></div>
+    <div class="bar bar3"></div>
+    <div class="bar bar4"></div>
+</div>
+<div class="blackout"></div>
+
+<div class="side-tag top-left">
+    NIVEL DE AMENAZA<br>
+    <span class="highlight">OMEGA</span>
+</div>
+<div class="side-tag top-right">
+    PROTOCOLO<br>
+    BLACKSITE 00-7
+</div>
+<div class="side-tag bottom-left">
+    INSTALACIÓN 07<br>
+    ESPECIMEN S-07
+</div>
+<div class="access-light"></div>
+
+<svg class="biohazard" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#4cff4c">
+        <circle cx="50" cy="50" r="6"/>
+        <path d="M50 50 L50 20 A15 15 0 0 1 63 27 Z"/>
+        <path d="M50 50 L76 35 A15 15 0 0 1 76 65 Z"/>
+        <path d="M50 50 L63 73 A15 15 0 0 1 37 73 Z"/>
+        <path d="M50 50 L24 65 A15 15 0 0 1 24 35 Z"/>
+        <path d="M50 50 L37 27 A15 15 0 0 1 50 20 Z"/>
+        <path d="M50 50 L63 27 A15 15 0 0 1 76 35 Z"/>
+    </g>
+</svg>
+
 <div class="container">
+    <div class="logo">
+        ONYX STUDIOS
+    </div>
 
-<div class="logo">
+    <div class="eyebrow">
+        EXPERIMENTO:
+    </div>
 
-ONYX STUDIOS
+    <div class="title-wrap">
+        <div class="title" data-text="BLACKSITE">BLACKSITE</div>
+    </div>
 
-</div>
+    <div class="subtitle">
+        LO QUE FUE CREADO PARA PROTEGER...<br>
+        AHORA AMENAZA CON DESTRUIR.
+    </div>
 
-<div class="title">
+    <div class="divider"></div>
 
-BLACKSITE
+    <div class="countdown" id="countdown">
+        00D 00H 60M 00S
+    </div>
 
-</div>
-
-<div class="subtitle">
-
-EXPERIMENTO CLASIFICADO
-
-</div>
-
-<div class="countdown" id="countdown">
-
-00D 00H 00M 00S
-
-</div>
-
+    <div class="warning">
+        ACCESO RESTRINGIDO // NIVEL 5
+    </div>
 </div>
 
 <div class="bottom">
+    Conectando al servidor...
+    <span class="cursor">█</span>
+</div>
 
-Conectando al servidor...
-<span class="cursor">█</span>
+<!--
+    AUDIO DE FONDO EN LOOP:
+    Apunta a experimento-blacksite-page.mp3, subido junto al index.html.
 
+    Como el usuario ya interactua con un boton ANTES de llegar a esta
+    pagina (fuera de este codigo), el navegador cuenta eso como gesto
+    de interaccion valido y permite el autoplay al cargar. Por eso el
+    audio arranca solo en window.onload, sin esperar un click aca.
+    Si en algun momento se accede a esta pagina directamente (sin pasar
+    por ese boton previo), el navegador puede bloquear el autoplay; para
+    esos casos dejo el boton de abajo a la derecha como respaldo manual.
+-->
+<audio id="bg-audio" loop preload="auto">
+    <source src="experimento-blacksite-page.mp3" type="audio/mpeg">
+</audio>
+
+<div class="audio-toggle muted" id="audio-toggle">
+    <span class="dot"></span>
+    <span id="audio-label">AUDIO OFF</span>
 </div>
 
 <script>
+/*
+  Timer en loop: los minutos cuentan hacia atras desde 60,
+  y al llegar a 0 se reinician a 60 de nuevo, indefinidamente.
+  Los segundos hacen el ciclo normal 60 -> 0 dentro de cada minuto.
+*/
+let minutes = 60;
+let seconds = 0;
+const days = "xxD";
+const hours = "xxH";
 
-const targetDate = new Date("October 1, 2026 20:00:00").getTime();
+function pad(n){
+    return n.toString().padStart(2, "0");
+}
 
-setInterval(()=>{
+function tick(){
+    if(seconds <= 0){
+        if(minutes <= 1){
+            minutes = 60;
+        } else {
+            minutes -= 1;
+        }
+        seconds = 59;
+    } else {
+        seconds -= 1;
+    }
 
-const now=new Date().getTime();
+    document.getElementById("countdown").innerHTML =
+        `${days} ${hours}: ${pad(minutes)}M ${pad(seconds)}S`;
+}
 
-const distance=targetDate-now;
+tick();
+setInterval(tick, 1000);
 
-const d=Math.floor(distance/(1000*60*60*24));
+/* ---------- audio de fondo, en volumen bajo, con toggle ---------- */
+const audio = document.getElementById("bg-audio");
+const toggle = document.getElementById("audio-toggle");
+const label = document.getElementById("audio-label");
+let audioStarted = false;
 
-const h=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+audio.volume = 0.15; // volumen bajo
 
-const m=Math.floor((distance%(1000*60*60))/(1000*60));
+function playAudio(){
+    audio.play().then(()=>{
+        audioStarted = true;
+        toggle.classList.remove("muted");
+        label.textContent = "AUDIO ON";
+    }).catch(()=>{
+        /* si el navegador bloquea el autoplay, queda en OFF hasta que
+           la persona haga click en el toggle o en la pagina */
+    });
+}
 
-const s=Math.floor((distance%(1000*60))/1000);
+function stopAudio(){
+    audio.pause();
+    audioStarted = false;
+    toggle.classList.add("muted");
+    label.textContent = "AUDIO OFF";
+}
 
-document.getElementById("countdown").innerHTML=
+// intenta arrancar el audio apenas carga la pagina, ya que se asume
+// que el usuario ya interactuo con un boton previo antes de llegar aca
+window.addEventListener("load", () => {
+    playAudio();
+});
 
-`${d}D ${h}H ${m}M ${s}S`;
-
-},1000);
-
+// boton dedicado para prender/apagar en cualquier momento, y respaldo
+// manual por si el navegador bloqueo el autoplay al cargar
+toggle.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    if(audioStarted){
+        stopAudio();
+    } else {
+        playAudio();
+    }
+});
 </script>
-
 </body>
 </html>
