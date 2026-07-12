@@ -527,9 +527,9 @@ body::after{
     <source src="experimento-blacksite-page.mp3" type="audio/mpeg">
 </audio>
 
-<div class="audio-toggle muted" id="audio-toggle">
+<div class="audio-toggle" id="audio-toggle">
     <span class="dot"></span>
-    <span id="audio-label">AUDIO OFF</span>
+    <span id="audio-label">AUDIO ON</span>
 </div>
 
 <script>
@@ -587,6 +587,7 @@ function playAudio(){
 
 function stopAudio(){
     audio.pause();
+    audio.currentTime = 0; // reinicia la cancion desde 0 al apagar
     audioStarted = false;
     toggle.classList.add("muted");
     label.textContent = "AUDIO OFF";
