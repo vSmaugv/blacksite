@@ -394,6 +394,53 @@ body::after{
     50%{opacity:0;}
 }
 
+/* ---------- pantalla de entrada: todo borroso hasta que hacen click ---------- */
+#main-content{
+    filter:blur(18px);
+    transform:scale(1.03);
+    transition:filter .8s ease, transform .8s ease;
+}
+#main-content.revealed{
+    filter:blur(0);
+    transform:scale(1);
+}
+#entry-screen{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:100;
+    background:rgba(1,3,1,.55);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    cursor:pointer;
+    font-family:"Share Tech Mono", monospace;
+    color:#9fe89f;
+    letter-spacing:3px;
+    text-align:center;
+    transition:opacity .6s ease;
+}
+#entry-screen.hidden{
+    opacity:0;
+    pointer-events:none;
+}
+#entry-screen .entry-icon{
+    font-size:34px;
+    animation:warnBlink 1.6s infinite;
+}
+#entry-screen .entry-text{
+    font-size:14px;
+    opacity:.85;
+}
+#entry-screen .entry-sub{
+    font-size:11px;
+    opacity:.5;
+    letter-spacing:2px;
+}
+
 /* ---------- control de audio, discreto, esquina inferior ---------- */
 .audio-toggle{
     position:absolute;
@@ -438,6 +485,14 @@ body::after{
 </style>
 </head>
 <body>
+
+<div id="entry-screen">
+    <div class="entry-icon">⚠</div>
+    <div class="entry-text">TOCA LA PANTALLA PARA ACCEDER</div>
+    <div class="entry-sub">INICIANDO PROTOCOLO DE SEGURIDAD...</div>
+</div>
+
+<div id="main-content">
 
 <div class="lab-bg"></div>
 <div class="emergency-light left"></div>
@@ -506,10 +561,10 @@ body::after{
     </div>
 </div>
 
-<div class="bottom">
+<a href="https://discord.gg/tnpNx9DUjw" target="_blank" rel="noopener noreferrer" class="bottom" style="text-decoration:none; color:inherit; cursor:pointer;">
     Conectando al servidor...
     <span class="cursor">█</span>
-</div>
+</a>
 
 <!--
     AUDIO DE FONDO EN LOOP:
@@ -531,6 +586,9 @@ body::after{
     <span class="dot"></span>
     <span id="audio-label">AUDIO ON</span>
 </div>
+
+</div>
+<!-- cierre de #main-content -->
 
 <script>
 /*
@@ -593,10 +651,22 @@ function stopAudio(){
     label.textContent = "AUDIO OFF";
 }
 
-// intenta arrancar el audio apenas carga la pagina, ya que se asume
-// que el usuario ya interactuo con un boton previo antes de llegar aca
-window.addEventListener("load", () => {
+// pantalla de entrada: al hacer click en cualquier parte de ella,
+// se revela el contenido (quita el blur) y arranca el audio.
+// esto SI cuenta como interaccion dentro de la misma pagina, asi que
+// el navegador permite el play() sin bloquearlo.
+const entryScreen = document.getElementById("entry-screen");
+const mainContent = document.getElementById("main-content");
+
+entryScreen.addEventListener("click", () => {
+    entryScreen.classList.add("hidden");
+    mainContent.classList.add("revealed");
     playAudio();
+
+    // saca la pantalla de entrada del flujo del todo despues de la transicion
+    setTimeout(() => {
+        entryScreen.remove();
+    }, 700);
 });
 
 // boton dedicado para prender/apagar en cualquier momento, y respaldo
