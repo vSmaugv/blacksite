@@ -183,7 +183,69 @@ body::after{
     100%{opacity:0;}
 }
 
-/* ---------- carteles laterales tipo la referencia ---------- */
+/* ---------- particulas de ceniza / chispas flotando ---------- */
+.embers{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:2;
+    pointer-events:none;
+    overflow:hidden;
+}
+.ember{
+    position:absolute;
+    bottom:-10px;
+    width:3px;
+    height:3px;
+    border-radius:50%;
+    background:#7bff7b;
+    box-shadow:0 0 6px 2px rgba(76,255,76,.75);
+    opacity:0;
+    animation:emberRise linear infinite;
+}
+@keyframes emberRise{
+    0%{transform:translateY(0) translateX(0); opacity:0;}
+    8%{opacity:.9;}
+    85%{opacity:.35;}
+    100%{transform:translateY(-105vh) translateX(var(--drift, 24px)); opacity:0;}
+}
+
+/* ---------- ticker de log del sistema, franja superior ---------- */
+.system-log{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:26px;
+    z-index:40;
+    background:rgba(0,10,0,.6);
+    border-bottom:1px solid rgba(76,255,76,.35);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    pointer-events:none;
+}
+.system-log .log-track{
+    display:inline-block;
+    white-space:nowrap;
+    padding-left:100%;
+    font-size:11px;
+    letter-spacing:2px;
+    color:#8fe88f;
+    opacity:.8;
+    animation:logScroll 24s linear infinite;
+}
+@keyframes logScroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+}
+
+/* ---------- pulso de glitch al tocar el biohazard ---------- */
+body.glitch-burst .noise{ opacity:.4; }
+body.glitch-burst::before{ opacity:.75; }
+body.glitch-burst .title{ transform:translateX(3px); }
+body.glitch-burst .lab-bg::after{ background:radial-gradient(ellipse at center, transparent 20%, rgba(0,0,0,.6) 75%, rgba(0,0,0,.8) 100%); }
 .side-tag{
     position:absolute;
     z-index:6;
@@ -244,6 +306,12 @@ body::after{
     opacity:.7;
     filter:drop-shadow(0 0 25px rgba(76,255,76,.75));
     animation:bioPulse 3.5s ease-in-out infinite;
+    cursor:pointer;
+    transition:transform .25s ease;
+}
+.biohazard:hover,
+.biohazard:active{
+    transform:translateX(-50%) scale(1.08);
 }
 @keyframes bioPulse{
     0%,100%{opacity:.5; filter:drop-shadow(0 0 18px rgba(76,255,76,.55));}
@@ -403,6 +471,20 @@ body::after{
 .more-info-btn:hover{
     background:rgba(76,255,76,.15);
 }
+.more-info-btn:active{
+    transform:scale(.96);
+}
+.bottom:hover .cursor,
+.bottom:active .cursor{
+    color:#ff4c4c;
+}
+.bottom{
+    transition:opacity .2s ease;
+}
+.bottom:hover,
+.bottom:active{
+    opacity:.9;
+}
 @keyframes moreInfoBlink{
     0%,100%{opacity:1; box-shadow:0 0 12px rgba(76,255,76,.25);}
     50%{opacity:.35; box-shadow:0 0 4px rgba(76,255,76,.1);}
@@ -515,9 +597,50 @@ body::after{
 }
 
 @media (max-width:600px){
+    .system-log{height:20px;}
+    .system-log .log-track{font-size:9px; letter-spacing:1px;}
+
     .side-tag{display:none;}
-    .biohazard{width:110px; height:110px; top:4%;}
-    .container{margin-top:40px;}
+    .side-tag.top-left,
+    .side-tag.top-right{
+        display:block;
+        top:26px;
+        font-size:9px;
+        letter-spacing:1px;
+        line-height:1.4;
+        padding:6px 9px;
+    }
+    .side-tag.top-left{left:2%;}
+    .side-tag.top-right{right:2%;}
+
+    .access-light{top:9%; right:5%;}
+
+    .biohazard{width:95px; height:95px; top:58px;}
+    .container{margin-top:34px;}
+
+    .logo{font-size:13px; letter-spacing:5px;}
+    .eyebrow{font-size:11px; letter-spacing:6px; margin-top:12px;}
+    .title{letter-spacing:3px;}
+    .subtitle{font-size:12px; letter-spacing:1px; margin-top:10px;}
+    .divider{margin-top:16px;}
+
+    .countdown{
+        margin-top:30px;
+        font-size:clamp(18px, 6.5vw, 28px);
+        letter-spacing:2px;
+        line-height:1.5;
+    }
+    .warning{font-size:10px; margin-top:16px;}
+
+    .more-info-btn{
+        margin-top:20px;
+        font-size:11px;
+        padding:10px 18px;
+        letter-spacing:2px;
+    }
+
+    .bottom{font-size:11px; bottom:16px;}
+    .audio-toggle{bottom:14px; right:14px; font-size:9px; padding:6px 9px;}
 }
 </style>
 </head>
@@ -531,10 +654,15 @@ body::after{
 
 <div id="main-content">
 
+<div class="system-log">
+    <div class="log-track">SISTEMA COMPROMETIDO // MUESTRA S-07 INESTABLE // CONTENCIÓN AL 43% // ALERTA: FILTRACIÓN DETECTADA EN NIVEL 5 // REGISTRO CAM-04 ACTIVO // ACCESO NO RECOMENDADO // PROTOCOLO BLACKSITE 00-7 EN CURSO //</div>
+</div>
+
 <div class="lab-bg"></div>
 <div class="emergency-light left"></div>
 <div class="emergency-light right"></div>
 <div class="noise"></div>
+<div class="embers" id="embers"></div>
 <div class="glitch-bars">
     <div class="bar bar1"></div>
     <div class="bar bar2"></div>
@@ -696,6 +824,36 @@ function tick(){
 
 tick();
 setInterval(tick, 1000);
+
+/* ---------- particulas de ceniza: se generan con posiciones y tiempos al azar ---------- */
+const embersContainer = document.getElementById("embers");
+const EMBER_COUNT = 16;
+
+for (let i = 0; i < EMBER_COUNT; i++){
+    const ember = document.createElement("div");
+    ember.className = "ember";
+    const left = Math.random() * 100;
+    const duration = 7 + Math.random() * 8;
+    const delay = Math.random() * 12;
+    const drift = (Math.random() * 60 - 30) + "px";
+    const size = (2 + Math.random() * 2).toFixed(1) + "px";
+
+    ember.style.left = left + "%";
+    ember.style.width = size;
+    ember.style.height = size;
+    ember.style.animationDuration = duration + "s";
+    ember.style.animationDelay = delay + "s";
+    ember.style.setProperty("--drift", drift);
+
+    embersContainer.appendChild(ember);
+}
+
+/* ---------- pulso de glitch al tocar/clickear el simbolo de biohazard ---------- */
+const bioSymbol = document.querySelector(".biohazard");
+bioSymbol.addEventListener("click", () => {
+    document.body.classList.add("glitch-burst");
+    setTimeout(() => document.body.classList.remove("glitch-burst"), 350);
+});
 
 /* ---------- audio de fondo, en volumen bajo, con toggle ---------- */
 const audio = document.getElementById("bg-audio");
