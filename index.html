@@ -385,6 +385,29 @@ body::after{
     50%{opacity:.25;}
 }
 
+.more-info-btn{
+    display:inline-block;
+    margin-top:30px;
+    font-family:"Share Tech Mono", monospace;
+    font-size:14px;
+    letter-spacing:3px;
+    color:#4cff4c;
+    background:rgba(0,15,0,.45);
+    border:1px solid rgba(76,255,76,.65);
+    padding:12px 26px;
+    text-decoration:none;
+    box-shadow:0 0 12px rgba(76,255,76,.25);
+    animation:moreInfoBlink 1.4s infinite;
+    cursor:pointer;
+}
+.more-info-btn:hover{
+    background:rgba(76,255,76,.15);
+}
+@keyframes moreInfoBlink{
+    0%,100%{opacity:1; box-shadow:0 0 12px rgba(76,255,76,.25);}
+    50%{opacity:.35; box-shadow:0 0 4px rgba(76,255,76,.1);}
+}
+
 .bottom{
     position:absolute;
     bottom:30px;
@@ -585,6 +608,10 @@ body::after{
     <div class="warning">
         ACCESO RESTRINGIDO // NIVEL 5
     </div>
+
+    <a href="https://calendar.eventsmc.xyz/?event=ev-1785204627286" target="_blank" rel="noopener noreferrer" class="more-info-btn">
+        MÁS INFORMACIÓN
+    </a>
 </div>
 
 <a href="https://discord.gg/tnpNx9DUjw" target="_blank" rel="noopener noreferrer" class="bottom" style="text-decoration:none; color:inherit; cursor:pointer;">
@@ -619,35 +646,52 @@ body::after{
 <script>
 /*
   Timer basado en la hora real de la PC del usuario:
-  calcula cuanto falta para que el reloj del sistema llegue
-  a la proxima hora en punto (el minuto 60 / :00:00), y
-  muestra esos minutos y segundos restantes. Se recalcula
-  cada segundo tomando la hora actual, asi que siempre queda
-  sincronizado aunque la pestaña quede abierta mucho tiempo
-  o el usuario cambie de zona horaria/hora del sistema.
+  cuenta atras hasta el 3 de diciembre a las 20:30 (hora local
+  del navegador de quien visita la pagina). Se recalcula cada
+  segundo tomando la hora actual, y calcula meses, dias, horas,
+  minutos y segundos restantes hasta ese momento exacto.
 */
-const days = "XXD";
-const hours = "XXH";
+const targetDate = new Date();
+targetDate.setMonth(11, 3); // diciembre = mes 11 (0-indexado), dia 3
+targetDate.setHours(20, 30, 0, 0);
+
+// si esa fecha ya paso este año, apunta al 3 de diciembre del año que viene
+if (targetDate < new Date()) {
+    targetDate.setFullYear(targetDate.getFullYear() + 1);
+}
 
 function pad(n){
     return n.toString().padStart(2, "0");
 }
 
-function tick(){
+function getTimeRemaining(target){
     const now = new Date();
 
-    // proxima hora en punto (minuto 0, segundo 0) desde ahora
-    const nextHour = new Date(now);
-    nextHour.setMinutes(60, 0, 0);
+    let months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+    const monthMark = new Date(now);
+    monthMark.setMonth(monthMark.getMonth() + months);
+    if (monthMark > target) {
+        months--;
+        monthMark.setMonth(monthMark.getMonth() - 1);
+    }
 
-    const diffMs = nextHour - now;
-    const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+    let remainMs = Math.max(0, target - monthMark);
+    const days = Math.floor(remainMs / (1000 * 60 * 60 * 24));
+    remainMs -= days * 24 * 60 * 60 * 1000;
+    const hours = Math.floor(remainMs / (1000 * 60 * 60));
+    remainMs -= hours * 60 * 60 * 1000;
+    const minutes = Math.floor(remainMs / (1000 * 60));
+    remainMs -= minutes * 60 * 1000;
+    const seconds = Math.floor(remainMs / 1000);
 
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
+    return { months: Math.max(0, months), days, hours, minutes, seconds };
+}
+
+function tick(){
+    const { months, days, hours, minutes, seconds } = getTimeRemaining(targetDate);
 
     document.getElementById("countdown").innerHTML =
-        `${days} ${hours}: ${pad(minutes)}M ${pad(seconds)}S`;
+        `${pad(months)}M ${pad(days)}D ${pad(hours)}H ${pad(minutes)}M ${pad(seconds)}S`;
 }
 
 tick();
